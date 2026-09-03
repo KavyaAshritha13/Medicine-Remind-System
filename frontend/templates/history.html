@@ -1,0 +1,48 @@
+{% extends "base_app.html" %}
+{% set active_page = 'history' %}
+{% block title %}History — MediRemind{% endblock %}
+
+{% block content %}
+<main class="dash-main">
+  <div class="dash-header">
+    <h1>History</h1>
+    <p>Your most recent logged doses.</p>
+  </div>
+
+  {% if rows %}
+    <div class="history-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Medicine</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row.date.strftime('%Y-%m-%d') }}</td>
+              <td>{{ row.medicine_name }}</td>
+              <td>{{ row.time_display }}</td>
+              <td>
+                {% if row.status == 'taken' %}
+                  <span class="badge-done">&#10003; Taken</span>
+                {% else %}
+                  <span class="badge-skipped">Skipped</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No history yet</h3>
+      <p>Doses you mark as taken or skipped will show up here.</p>
+    </div>
+  {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base_app.html" %}
+{% set active_page = 'settings' %}
+{% block title %}Settings — MediRemind{% endblock %}
+
+{% block content %}
+<main class="dash-main">
+  <div class="dash-header">
+    <h1>Settings</h1>
+  </div>
+
+  <div class="settings-stack">
+
+    <div class="settings-card">
+      <h3>Account</h3>
+      <p>Signed in as <strong>{{ current_user.full_name }}</strong> &middot; {{ current_user.email }}</p>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-row">
+        <div>
+          <h3>Time format</h3>
+          <p>Show times as {{ '24-hour (14:30)' if current_user.time_format == '24h' else '12-hour (2:30 PM)' }}.</p>
+        </div>
+        <form method="POST" action="{{ url_for('update_time_format') }}" class="segmented segmented-sm">
+          <button type="submit" name="format" value="12h" class="segmented-option {{ 'active' if current_user.time_format == '12h' else '' }}">12h</button>
+          <button type="submit" name="format" value="24h" class="segmented-option {{ 'active' if current_user.time_format == '24h' else '' }}">24h</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Reset data</h3>
+      <p>Permanently delete all your medicines and dose history.</p>
+      <form method="POST" action="{{ url_for('reset_data') }}" onsubmit="return confirm('This will permanently delete all your medicines and dose history. Continue?');">
+        <button type="submit" class="btn-danger-soft">Reset</button>
+      </form>
+    </div>
+
+    <div class="settings-card">
+      <h3>Sign out</h3>
+      <p>Sign out of MediRemind on this device.</p>
+      <a href="{{ url_for('logout') }}" class="btn-outline-soft">Sign out</a>
+    </div>
+
+  </div>
+</main>
+{% endblock %}

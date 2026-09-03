@@ -1,0 +1,171 @@
+{% extends "base_app.html" %}
+{% set active_page = 'medicines' %}
+{% block title %}Medicines — MediRemind{% endblock %}
+
+{% block content %}
+<main class="dash-main">
+
+  <div class="medicines-head">
+    <div>
+      <h1>Medicines</h1>
+      <p class="dash-section-sub">{{ medicines|length }} in your regimen</p>
+    </div>
+    <div class="medicines-head-actions">
+      <form method="GET" action="{{ url_for('medicines') }}" class="search-form">
+        <input type="text" name="q" class="form-control-soft" placeholder="Search..." value="{{ query }}">
+      </form>
+      <button type="button" class="btn-teal" data-bs-toggle="modal" data-bs-target="#addMedicineModal">+ Add medicine</button>
+    </div>
+  </div>
+
+  {% if medicines %}
+    <div class="medicine-grid">
+      {% for med in medicines %}
+        <div class="medicine-card">
+          <div class="medicine-card-head">
+            <div>
+              <span class="medicine-name">{{ med.name }}</span>
+              {% if med.strength %}<span class="medicine-strength">{{ med.strength }}</span>{% endif %}
+            </div>
+            <div class="medicine-card-actions">
+              <button type="button" class="btn-outline-soft btn-sm-pill"
+                      data-bs-toggle="modal" data-bs-target="#editMedicineModal"
+                      data-id="{{ med.id }}" data-name="{{ med.name }}" data-strength="{{ med.strength or '' }}"
+                      data-food="{{ med.food_instruction }}" data-notes="{{ med.notes or '' }}"
+                      data-times="{{ med.reminder_times|map(attribute='time')|join(',') }}">
+                Edit
+              </button>
+              <form method="POST" action="{{ url_for('delete_medicine', medicine_id=med.id) }}" onsubmit="return confirm('Delete {{ med.name }}? This removes its reminders and history too.');" class="d-inline">
+                <button type="submit" class="btn-outline-soft btn-sm-pill btn-danger-text">Delete</button>
+              </form>
+            </div>
+          </div>
+          <div class="medicine-card-body">
+            <div>
+              <div class="medicine-field-label">Times</div>
+              <div class="medicine-field-value">{{ med.times_display }}</div>
+            </div>
+            <div>
+              <div class="medicine-field-label">Food</div>
+              <div class="medicine-field-value">{{ med.food_label }}</div>
+            </div>
+            <div class="medicine-notes-field">
+              <div class="medicine-field-label">Notes</div>
+              <div class="medicine-field-value">{{ med.notes or '—' }}</div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No medicines yet</h3>
+      <p>Add your first medicine to start tracking doses.</p>
+    </div>
+  {% endif %}
+
+</main>
+
+<!-- Add Medicine Modal -->
+<div class="modal fade" id="addMedicineModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content mr-modal">
+      <form method="POST" action="{{ url_for('add_medicine') }}">
+        <div class="modal-header mr-modal-header">
+          <h5 class="modal-title">Add medicine</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body mr-modal-body">
+          <div class="form-group">
+            <label class="form-label-sm">Medicine name</label>
+            <input type="text" name="name" class="form-control-soft" placeholder="e.g. Metformin" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label-sm">Dosage / Strength</label>
+            <input type="text" name="strength" class="form-control-soft" placeholder="500 mg">
+          </div>
+          <div class="form-group">
+            <label class="form-label-sm">Food instruction</label>
+            <div class="segmented" data-name="food_instruction">
+              <button type="button" class="segmented-option" data-value="before">Before Food</button>
+              <button type="button" class="segmented-option active" data-value="any">Any Time</button>
+              <button type="button" class="segmented-option" data-value="after">After Food</button>
+            </div>
+            <input type="hidden" name="food_instruction" value="any">
+          </div>
+          <div class="form-group">
+            <div class="d-flex justify-content-between align-items-center">
+              <label class="form-label-sm mb-0">Reminder times</label>
+              <button type="button" class="add-time-link" data-add-time>+ Add time</button>
+            </div>
+            <div class="reminder-times-list" data-times-list>
+              <input type="time" name="reminder_times[]" class="form-control-soft" value="08:00" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label-sm">Notes</label>
+            <textarea name="notes" class="form-control-soft" rows="2" placeholder="Optional"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer mr-modal-footer">
+          <button type="button" class="btn-outline-soft" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn-teal">Save medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Medicine Modal (single instance, populated via JS) -->
+<div class="modal fade" id="editMedicineModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content mr-modal">
+      <form method="POST" id="editMedicineForm" action="">
+        <div class="modal-header mr-modal-header">
+          <h5 class="modal-title">Edit medicine</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body mr-modal-body">
+          <div class="form-group">
+            <label class="form-label-sm">Medicine name</label>
+            <input type="text" name="name" id="edit-name" class="form-control-soft" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label-sm">Dosage / Strength</label>
+            <input type="text" name="strength" id="edit-strength" class="form-control-soft">
+          </div>
+          <div class="form-group">
+            <label class="form-label-sm">Food instruction</label>
+            <div class="segmented" id="edit-food-segmented" data-name="food_instruction">
+              <button type="button" class="segmented-option" data-value="before">Before Food</button>
+              <button type="button" class="segmented-option" data-value="any">Any Time</button>
+              <button type="button" class="segmented-option" data-value="after">After Food</button>
+            </div>
+            <input type="hidden" name="food_instruction" id="edit-food-input" value="any">
+          </div>
+          <div class="form-group">
+            <div class="d-flex justify-content-between align-items-center">
+              <label class="form-label-sm mb-0">Reminder times</label>
+              <button type="button" class="add-time-link" data-add-time="edit">+ Add time</button>
+            </div>
+            <div class="reminder-times-list" id="edit-times-list" data-times-list></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label-sm">Notes</label>
+            <textarea name="notes" id="edit-notes" class="form-control-soft" rows="2" placeholder="Optional"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer mr-modal-footer">
+          <button type="button" class="btn-outline-soft" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn-teal">Save medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/medicines.js') }}"></script>
+{% endblock %}

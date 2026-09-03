@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}MediRemind{% endblock %}</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="mr-navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="{{ url_for('dashboard') }}" class="navbar-brand">
+        <span class="brand-icon">+</span>
+        MediRemind
+      </a>
+      <div class="nav-tabs-group">
+        <a href="{{ url_for('dashboard') }}" class="nav-tab {{ 'active' if active_page == 'dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('medicines') }}" class="nav-tab {{ 'active' if active_page == 'medicines' else '' }}">Medicines</a>
+        <a href="{{ url_for('history') }}" class="nav-tab {{ 'active' if active_page == 'history' else '' }}">History</a>
+        <a href="{{ url_for('settings') }}" class="nav-tab {{ 'active' if active_page == 'settings' else '' }}">Settings</a>
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mt-3">
+        {% for category, message in messages %}
+          <div class="flash-message flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

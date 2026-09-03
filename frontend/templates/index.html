@@ -1,0 +1,63 @@
+{% extends "base_public.html" %}
+{% block title %}MediRemind — Never miss a dose again{% endblock %}
+
+{% block nav_right %}
+  <div class="d-flex align-items-center">
+    <a href="{{ url_for('login') }}" class="nav-link-plain">Sign in</a>
+    <a href="{{ url_for('register') }}" class="btn-teal">Get started</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <span class="hero-badge">MEDICINE REMINDER SYSTEM</span>
+    <h1>Never miss a dose again.</h1>
+    <p class="lead">
+      Add your medicines, set reminder times, mark each dose as taken or skipped,
+      and watch your adherence improve — all in one secure place.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn-teal">Create free account</a>
+      <a href="{{ url_for('login') }}" class="btn-outline-soft">I already have an account</a>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="row g-3">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="feature-card">
+          <h3>Medicine management</h3>
+          <p>Add, edit and remove medicines with dosage, food instruction and reminder times.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="feature-card">
+          <div class="feature-icon">💊</div> 
+          <h3>Smart reminders</h3>
+          <p>Multiple reminder times per medicine, with before/after food guidance.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="feature-card">
+          <h3>Dose tracking</h3>
+          <p>One tap to mark a dose taken or skipped. Missed doses are flagged automatically.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="feature-card">
+          <h3>Adherence reports</h3>
+          <p>See your 7-day adherence rate and full medication history at a glance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secondary-section">
+    <h2>Built for patients and caregivers</h2>
+    <p>Your medicines and history are private to your account and protected by secure sign-in.</p>
+  </section>
+
+  <footer class="mr-footer">
+    &copy; 2026 MediRemind
+  </footer>
+{% endblock %}

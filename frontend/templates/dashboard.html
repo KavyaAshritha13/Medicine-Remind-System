@@ -1,0 +1,83 @@
+{% extends "base_app.html" %}
+{% set active_page = 'dashboard' %}
+{% block title %}Dashboard — MediRemind{% endblock %}
+
+{% block content %}
+<main class="dash-main">
+
+  <div class="dash-header">
+    <p class="dash-date">{{ today.strftime('%A, %B ') }}{{ today.day }}</p>
+    <h1>Good day. Here's your medicine.</h1>
+  </div>
+
+  <div class="dash-summary">
+    <div class="dash-card">
+      <div class="dash-card-label">Adherence (7d) <span class="dot dot-blue"></span></div>
+      <div class="dash-card-value accent-teal">{{ stats.adherence }}%</div>
+      <div class="dash-card-sub">{{ stats.total_taken }}/{{ stats.total_due }} doses</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-label">Taken today <span class="dot dot-green"></span></div>
+      <div class="dash-card-value" style="color:#1e8a5f;">{{ stats.taken_today }}</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-label">Upcoming <span class="dot dot-amber"></span></div>
+      <div class="dash-card-value" style="color:#c98a12;">{{ stats.upcoming }}</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-label">Missed <span class="dot dot-red"></span></div>
+      <div class="dash-card-value accent-red">{{ stats.missed }}</div>
+    </div>
+  </div>
+
+  <div class="dash-section-head">
+    <div>
+      <h2>Today's schedule</h2>
+      <p class="dash-section-sub">Tap Taken / Skip when you respond to a reminder.</p>
+    </div>
+    <a href="{{ url_for('medicines') }}" class="btn-teal">+ Add medicine</a>
+  </div>
+
+  {% if slots %}
+    <div class="reminder-list">
+      {% for s in slots %}
+        <div class="reminder-item">
+          <div class="reminder-info">
+            <span class="reminder-icon">{{ s.medicine.name[0]|upper }}</span>
+            <div>
+              <div class="reminder-name">{{ s.medicine.name }}{% if s.medicine.strength %} <span class="reminder-strength">{{ s.medicine.strength }}</span>{% endif %}</div>
+              <div class="reminder-meta">{{ s.time_display }} &middot; {{ s.food_label }}</div>
+            </div>
+          </div>
+
+          {% if s.status == 'taken' %}
+            <div class="reminder-actions">
+              <span class="badge-done">&#10003; Taken</span>
+            </div>
+          {% elif s.status == 'skipped' %}
+            <div class="reminder-actions">
+              <span class="badge-skipped">Skipped</span>
+            </div>
+          {% else %}
+            <form method="POST" action="{{ url_for('dose_action') }}" class="reminder-actions">
+              <input type="hidden" name="medicine_id" value="{{ s.medicine.id }}">
+              <input type="hidden" name="time" value="{{ s.time }}">
+              {% if s.status == 'missed' %}
+                <span class="badge-missed">Missed</span>
+              {% endif %}
+              <button type="submit" name="action" value="taken" class="btn-mark-taken">Taken</button>
+              <button type="submit" name="action" value="skip" class="btn-skip">Skip</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No doses scheduled today</h3>
+      <p>Add a medicine to start receiving reminders.</p>
+    </div>
+  {% endif %}
+
+</main>
+{% endblock %}
